@@ -1,0 +1,26 @@
+name: Testomatio Tests
+on:
+  workflow_dispatch:
+    inputs:
+      grep:
+        required: false
+        default: ''
+      run:
+        required: false
+      testomatio:
+        required: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps
+      - run: npx playwright test --grep "$GREP"
+        env:
+          GREP: ${{ github.event.inputs.grep }}
+          TESTOMATIO: ${{ github.event.inputs.testomatio || secrets.TESTOMATIO }}
+          TESTOMATIO_RUN: ${{ github.event.inputs.run }}
