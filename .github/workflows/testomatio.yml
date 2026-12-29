@@ -1,26 +1,29 @@
-name: Testomatio Tests
-on:
-  workflow_dispatch:
-    inputs:
-      grep:
+name: Testomatio Tests          # اسم الـ workflow
+
+on:                             # إمتى يشتغل
+  workflow_dispatch:            # لما حد يطلبه (أنتي أو Testomat.io)
+    inputs:                     # قيم Testomat.io بيبعتها
+      grep:                     # أنهي تيستات تشتغل (فاضي = كلها)
         required: false
         default: ''
-      run:
+      run:                      # رقم الـ run في Testomat.io
         required: false
-      testomatio:
+      testomatio:               # الـ API key
         required: false
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest      # جهاز Linux مؤقت من GitHub
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v4        # 1. نزّل المشروع
+      - uses: actions/setup-node@v4      # 2. جهّز Node.js
         with:
           node-version: 22
-      - run: npm ci
-      - run: npx playwright install --with-deps
-      - run: npx playwright test --grep "$GREP"
-        env:
+      - run: npm ci                      # 3. ثبّت المكتبات
+      - run: npx playwright install --with-deps   # 4. ثبّت المتصفحات
+      - run: npx playwright test --grep "$GREP"   # 5. شغّل التيستات
+        env:                                      # القيم اللي التيستات محتاجاها
           GREP: ${{ github.event.inputs.grep }}
-          TESTOMATIO: ${{ github.event.inputs.testomatio || secrets.TESTOMATIO }}
+          TESTOMATIO: ${{ github.event.inputs.testomatio }}
           TESTOMATIO_RUN: ${{ github.event.inputs.run }}
+          BASE_URL: ${{ vars.BASE_URL }}          # لينك التطبيق
