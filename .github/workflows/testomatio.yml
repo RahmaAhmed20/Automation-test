@@ -1,29 +1,26 @@
-name: Testomatio Tests          # اسم الـ workflow
-
-on:                             # إمتى يشتغل
-  workflow_dispatch:            # لما حد يطلبه (أنتي أو Testomat.io)
-    inputs:                     # قيم Testomat.io بيبعتها
-      grep:                     # أنهي تيستات تشتغل (فاضي = كلها)
-        required: false
-        default: ''
-      run:                      # رقم الـ run في Testomat.io
-        required: false
-      testomatio:               # الـ API key
-        required: false
-
+name: Playwright Tests
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
 jobs:
   test:
-    runs-on: ubuntu-latest      # جهاز Linux مؤقت من GitHub
+    runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4        # 1. نزّل المشروع
-      - uses: actions/setup-node@v4      # 2. جهّز Node.js
-        with:
-          node-version: 22
-      - run: npm ci                      # 3. ثبّت المكتبات
-      - run: npx playwright install --with-deps   # 4. ثبّت المتصفحات
-      - run: npx playwright test --grep "$GREP"   # 5. شغّل التيستات
-        env:                                      # القيم اللي التيستات محتاجاها
-          GREP: ${{ github.event.inputs.grep }}
-          TESTOMATIO: ${{ github.event.inputs.testomatio }}
-          TESTOMATIO_RUN: ${{ github.event.inputs.run }}
-          BASE_URL: ${{ vars.BASE_URL }}          # لينك التطبيق
+    - uses: actions/checkout@v6
+    - uses: actions/setup-node@v6
+      with:
+        node-version: lts/*
+    - name: Install dependencies
+      run: npm ci
+    - name: Install Playwright Browsers
+      run: npx playwright install --with-deps
+    - name: Run Playwright tests
+      run: npx playwright test
+    - uses: actions/upload-artifact@v5
+      if: ${{ !cancelled() }}
+      with:
+        name: playwright-report
+        path: playwright-report/
+        retention-days: 30
